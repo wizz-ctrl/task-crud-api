@@ -174,13 +174,25 @@ def update_task(task_id: int, task_data: TaskUpdate):
     }
 @app.delete("/tasks/{task_id}", status_code=204, summary="Delete Task")
 def delete_task(task_id: int):
-    for index, task in enumerate(tasks):
-        if task["id"] == task_id:
-            tasks.pop(index)
-            
-            return
+    cursor.execute("""
+        SELECT id
+        FROM tasks
+        WHERE id = ?
+    """, (task_id,))
 
-    raise HTTPException(
-        status_code=404,
-        detail=f"Task {task_id} not found"
-    )
+    row = cursor.fetchone()
+
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Task {task_id} not found"
+        )
+
+    cursor.execute("""
+        DELETE FROM tasks
+        WHERE id = ?
+    """, (task_id,))
+
+    connection.commit()
+
+    return None
