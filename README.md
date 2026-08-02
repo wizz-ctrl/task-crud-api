@@ -101,8 +101,6 @@ This query returns every task stored in the database.
 
 ## Database Screenshot
 
-(Add your SQLite viewer screenshot here.)
-
 Example:
 
 ```markdown
