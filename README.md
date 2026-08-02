@@ -112,7 +112,7 @@ Example:
 ## Swagger Screenshot
 
 ```markdown
-![Swagger](Images/Swagger.png)
+![Swagger UI](Images/Swagger.png)
 ```
 
 ---
