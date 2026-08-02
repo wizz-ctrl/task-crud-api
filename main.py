@@ -113,33 +113,65 @@ def get_task(task_id: int):
     }
 @app.post("/tasks", status_code=201, summary="Create Task")
 def create_task(task_data: TaskCreate):
-    if not task_data.title or task_data.title.strip() == "":
+
+    if not task_data.title.strip() == "":
         raise HTTPException(
             status_code=400,
             detail="Task title is required"
         )
-    new_id = max(task["id"] for task in tasks) + 1 if tasks else 1
-    new_task = {
+
+    cursor.execute("""
+        INSERT INTO tasks (title, done)
+        VALUES (?, ?)
+    """, (task_data.title, False))
+
+    connection.commit()
+
+    new_id = cursor.lastrowid
+
+    return {
         "id": new_id,
         "title": task_data.title,
         "done": False
     }
-    tasks.append(new_task)
-    return new_task
 @app.put("/tasks/{task_id}", summary="Update Task")
 def update_task(task_id: int, task_data: TaskUpdate):
-    for task in tasks:
-        if task["id"] == task_id:
-            if task_data.title is not None:
-                task["title"] = task_data.title
-            if task_data.done is not None:
-                task["done"] = task_data.done
-            return task
+    cursor.execute("""
+        SELECT id, title, done
+        FROM tasks
+        WHERE id = ?
+    """, (task_id,))
 
-    raise HTTPException(
-        status_code=404,
-        detail=f"Task {task_id} not found"
-    )
+    row = cursor.fetchone()
+
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Task {task_id} not found"
+        )
+
+    # Update the task
+    if task_data.title is not None:
+        cursor.execute("""
+            UPDATE tasks
+            SET title = ?
+            WHERE id = ?
+        """, (task_data.title, task_id))
+
+    if task_data.done is not None:
+        cursor.execute("""
+            UPDATE tasks
+            SET done = ?
+            WHERE id = ?
+        """, (task_data.done, task_id))
+
+    connection.commit()
+
+    return {
+        "id": row[0],
+        "title": row[1],
+        "done": bool(row[2])
+    }
 @app.delete("/tasks/{task_id}", status_code=204, summary="Delete Task")
 def delete_task(task_id: int):
     for index, task in enumerate(tasks):
