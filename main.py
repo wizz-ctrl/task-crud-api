@@ -62,13 +62,25 @@ if count == 0:
 
     connection.commit()
 
-@app.get("/", summary="API Information")
-def root():
-    return {
-        "name": "Task API",
-        "version": "1.0",
-        "endpoints": ["/tasks"]
-    }
+@app.get("/tasks", summary="Get All Tasks")
+def get_tasks():
+    cursor.execute("""
+        SELECT id, title, done
+        FROM tasks
+    """)
+
+    rows = cursor.fetchall()
+
+    result = []
+
+    for row in rows:
+        result.append({
+            "id": row[0],
+            "title": row[1],
+            "done": bool(row[2])
+        })
+
+    return result
 
 
 @app.get("/health", summary="Health Check")
@@ -77,22 +89,28 @@ def health():
         "status": "ok"
     }
 
-
-@app.get("/tasks", summary="Get All Tasks")
-def get_tasks():
-    return tasks
-
-
 @app.get("/tasks/{task_id}", summary="Get Task by ID")
 def get_task(task_id: int):
-    for task in tasks:
-        if task["id"] == task_id:
-            return task
 
-    raise HTTPException(
-        status_code=404,
-        detail=f"Task {task_id} not found"
-    )
+    cursor.execute("""
+        SELECT id, title, done
+        FROM tasks
+        WHERE id = ?
+    """, (task_id,))
+
+    row = cursor.fetchone()
+
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+
+    return {
+        "id": row[0],
+        "title": row[1],
+        "done": bool(row[2])
+    }
 @app.post("/tasks", status_code=201, summary="Create Task")
 def create_task(task_data: TaskCreate):
     if not task_data.title or task_data.title.strip() == "":
