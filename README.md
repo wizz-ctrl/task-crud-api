@@ -103,17 +103,17 @@ This query returns every task stored in the database.
 
 Example:
 
-```markdown
+
 ![Database](Images/DB.png)
-```
+
 
 ---
 
 ## Swagger Screenshot
 
-```markdown
+
 ![Swagger UI](Images/Swagger.png)
-```
+
 
 ---
 
