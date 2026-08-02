@@ -1,6 +1,10 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-app = FastAPI()
+app = FastAPI(
+    title="Task API",
+    description="A simple CRUD API for managing tasks.",
+    version="1.0.0"
+)
 
 class TaskCreate(BaseModel):
     title: str
@@ -28,7 +32,7 @@ tasks = [
 ]
 
 
-@app.get("/")
+@app.get("/", summary="API Information")
 def root():
     return {
         "name": "Task API",
@@ -37,19 +41,19 @@ def root():
     }
 
 
-@app.get("/health")
+@app.get("/health", summary="Health Check")
 def health():
     return {
         "status": "ok"
     }
 
 
-@app.get("/tasks")
+@app.get("/tasks", summary="Get All Tasks")
 def get_tasks():
     return tasks
 
 
-@app.get("/tasks/{task_id}")
+@app.get("/tasks/{task_id}", summary="Get Task by ID")
 def get_task(task_id: int):
     for task in tasks:
         if task["id"] == task_id:
@@ -59,7 +63,7 @@ def get_task(task_id: int):
         status_code=404,
         detail=f"Task {task_id} not found"
     )
-@app.post("/tasks", status_code=201)
+@app.post("/tasks", status_code=201, summary="Create Task")
 def create_task(task_data: TaskCreate):
     if not task_data.title or task_data.title.strip() == "":
         raise HTTPException(
@@ -74,7 +78,7 @@ def create_task(task_data: TaskCreate):
     }
     tasks.append(new_task)
     return new_task
-@app.put("/tasks/{task_id}")
+@app.put("/tasks/{task_id}", summary="Update Task")
 def update_task(task_id: int, task_data: TaskUpdate):
     for task in tasks:
         if task["id"] == task_id:
@@ -88,7 +92,7 @@ def update_task(task_id: int, task_data: TaskUpdate):
         status_code=404,
         detail=f"Task {task_id} not found"
     )
-@app.delete("/tasks/{task_id}", status_code=204)
+@app.delete("/tasks/{task_id}", status_code=204, summary="Delete Task")
 def delete_task(task_id: int):
     for index, task in enumerate(tasks):
         if task["id"] == task_id:
